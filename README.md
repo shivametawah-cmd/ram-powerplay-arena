@@ -39,6 +39,10 @@ Roles: **admin** (owner), **trainer**, **member**. Data is stored in Firebase (A
 - Trainer view shows weight change since first measurement.
 - After updating, run `firebase deploy` again (rules changed).
 
+## Landing page (v3)
+- Public landing page with the three plans (Iron Core, Turbo Track, Smash Zone); login opens from it.
+- Gym address/phone (Admin → Settings) show on it, so `settings` is now publicly readable in `firestore.rules` → **publish the rules again**.
+
 ## Notes
 - Allow pop-ups in the browser so the receipt window can open (receipts can be reopened from Fees → Payments).
 - Deleting a member's *login* is done in Firebase Console → Authentication (the app only creates logins).
