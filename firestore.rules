@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function admin() { return signed() && role() == 'admin'; }
+    function staff() { return signed() && (role() == 'admin' || role() == 'trainer'); }
+    function mine() { return signed() && resource.data.memberId == request.auth.uid; }
+    function myNew() { return signed() && request.resource.data.memberId == request.auth.uid; }
+
+    match /users/{u} {
+      allow read: if signed() && (request.auth.uid == u || staff());
+      allow write: if admin();
+    }
+    match /plans/{id} { allow read: if signed(); allow write: if admin(); }
+    match /payments/{id} { allow read: if admin() || mine(); allow write: if admin(); }
+    match /settings/{id} { allow read: if signed(); allow write: if admin(); }
+    match /expenses/{id} { allow read, write: if admin(); }
+
+    match /measurements/{id} { allow read: if staff() || mine(); allow create: if myNew(); }
+    match /dietlogs/{id} { allow read: if staff() || mine(); allow create: if myNew(); allow delete: if mine(); }
+    match /exercises/{id} {
+      allow read: if staff() || mine();
+      allow create, delete: if staff();
+      allow update: if staff() || mine();
+    }
+    match /dietplans/{id} { allow read: if staff() || mine(); allow write: if staff(); }
+    match /supplements/{id} { allow read: if staff() || mine(); allow write: if staff(); }
+  }
+}
